@@ -1,0 +1,492 @@
+
+/* ========================= */
+/*   PERUSTYYLI JA VÄRIT     */
+/* ========================= */
+
+/* Määritellään juurimuuttujat helpottamaan värien hallintaa */
+:root {
+  --bg-color: #f4f7fb;       /* hentoinen vaalea taustaväri */
+  --text-color: #111;        /* pääteksti */
+  --card-color: #fff;        /* korttien tausta */
+  --accent-color: #0ea5e9;   /* korostusväri esim. linkkeihin */
+  --shadow: 0 4px 12px rgba(0,0,0,0.1); /* kevyt varjo */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font: 16px/1.5 system-ui, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  position: relative; /* tarvitaan pseudo-elementille (raekuuro) */
+  overflow-x: hidden;
+}
+
+/* ========================= */
+/*   RAEKURO-EFEKTI          */
+/* ========================= */
+
+/* Käytetään body:before elementtiä luomaan pieniä satavia pisteitä */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image: radial-gradient(white 1px, transparent 1px);
+  background-size: 20px 20px; /* raekuvio – pienet pisteet */
+  opacity: 0.3; /* hentous */
+  animation: snow 10s linear infinite; /* liikeanimaatio */
+  pointer-events: none; /* ettei peitä elementtejä */
+}
+
+/* Animaatio joka siirtää kuviota alaspäin ja hieman sivulle */
+@keyframes snow {
+  from { background-position: 0 0; }
+  to { background-position: 0 600px; }
+}
+
+/* ========================= */
+/*   KORTIT JA KOMPONENTIT   */
+/* ========================= */
+
+.card {
+  background: var(--card-color);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 1rem;
+  margin: 1rem auto;
+  max-width: 600px;
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px); /* kevyt hover-efekti */
+}
+
+h1, h2, h3 {
+  margin-bottom: 0.5rem;
+  color: var(--accent-color);
+}
+
+a {
+  color: var(--accent-color);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ========================= */
+/*   YLEINEN MODERNI TYYLI   */
+/* ========================= */
+
+button {
+  background: var(--accent-color);
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+button:hover {
+  background: #0284c7;
+}
+/* ========================= */
+/*  RAKENNE: Header + Hero   */
+/* ========================= */
+
+/* Yläpalkki: kiinteä korkeus → ei hypi */
+.topbar {
+  position: sticky; /* pysyy näkyvissä vierittäessä */
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  min-height: 56px; /* vakio korkeus */
+}
+
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; }
+.logo-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent-color);
+  box-shadow: 0 0 0 4px rgba(14,165,233,0.15);
+}
+.actions .ghost {
+  background: transparent;
+  color: var(--text-color);
+  border: 1px solid rgba(0,0,0,0.1);
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+}
+
+.hero {
+  max-width: 1000px;
+  margin: 2rem auto 1rem;
+  padding: 0 1rem;
+  text-align: center;
+}
+.hero .sub { color: var(--muted); margin-top: 0.25rem; }
+
+/* ========================= */
+/*  HAKUPALKKI (EI HYPI)     */
+/* ========================= */
+
+.searchbar {
+  /* Vakio korkeusvaraus → ei layout-shift kun fokus/varjo vaihtuu */
+  margin: 1rem auto 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  max-width: 720px;
+  align-items: center;
+  min-height: 56px; /* varaa tilan */
+}
+
+.searchbar input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 12px;
+  background: #fff;
+  /* TÄRKEÄ: pidä border leveys samana fokuksessa → ei hypi */
+  outline: none;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.searchbar input:focus {
+  border-color: rgba(14,165,233,0.5);
+  box-shadow: 0 0 0 6px rgba(14,165,233,0.12); /* käytä varjoa, ei borderia */
+}
+
+.searchbar button {
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+/* ========================= */
+/*  SUODATTIMET (TILA VARATTU) */
+/* ========================= */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 0.9rem auto 0;
+  min-height: 40px; /* varaa tilaa → ei hypi jos napit vaihtuu */
+}
+
+.chip {
+  border: 1px solid rgba(0,0,0,0.12);
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.chip.is-active {
+  border-color: rgba(14,165,233,0.6);
+  box-shadow: 0 0 0 4px rgba(14,165,233,0.12);
+}
+
+/* ========================= */
+/*  KONTENTTI & GRID         */
+/* ========================= */
+
+.container {
+  max-width: 1100px;
+  margin: 1rem auto 3rem;
+  padding: 0 1rem;
+}
+
+.results-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 0.75rem 0 0.5rem;
+}
+.results-meta .sort select {
+  padding: 0.5rem 0.75rem; border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.12);
+  background: #fff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1rem;
+}
+
+/* Kortti span 12 mobiilissa, isommalla 6/4 */
+.listing { grid-column: span 12; }
+@media (min-width: 640px) { .listing { grid-column: span 6; } }
+@media (min-width: 1024px) { .listing { grid-column: span 4; } }
+
+/* ========================= */
+/*  LISTAUSKORTTI            */
+/* ========================= */
+
+.listing .thumb {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f0f2f6;
+  aspect-ratio: 16 / 9; /* kuvalla vakio-suhde → ei layout-shift */
+}
+
+/* Placeholder-kuva (poista kun lisäät oikeat kuvat) */
+.ph-img {
+  width: 100%; height: 100%;
+  background-image: linear-gradient(90deg, #e9edf3, #f4f6fa, #e9edf3);
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 0 0; }
+  to   { background-position: 200% 0; }
+}
+
+.price-badge {
+  position: absolute; bottom: 10px; left: 10px;
+  background: rgba(17,17,17,0.85);
+  color: #fff; padding: 0.4rem 0.6rem; border-radius: 8px;
+  font-weight: 600; font-size: 0.95rem;
+}
+
+.listing .content { padding: 0.75rem 0.25rem; }
+.listing h2 { margin: 0.25rem 0 0.15rem; color: var(--text-color); font-size: 1.05rem; }
+.listing .muted { color: var(--muted); font-size: 0.95rem; }
+
+.signals { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+
+.badge {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: #eef2f6;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+.badge.good { background: #e6f8f1; border-color: #b7ead5; }
+.badge.warn { background: #fff1f1; border-color: #ffd0d0; }
+.badge.neutral { background: #f1f5f9; border-color: #dbe3ee; }
+
+.cta {
+  margin-top: 0.4rem;
+  display: flex; gap: 0.75rem; align-items: center;
+}
+.cta .link { color: var(--accent-color); font-weight: 600; }
+
+/* ========================= */
+/*  FOOTER                   */
+/* ========================= */
+
+.site-footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--muted);
+}
+
+/* ========================= */
+/*  SAAVUTETTAVUUS          */
+/* ========================= */
+
+/* Ruudunlukijoille: piilota visuaalisesti, pidä saatavilla */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+/* ====== HAKULOMAKE (laajennettu) – pysyy kuten tänään ====== */
+.search-advanced {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(255,255,255,0.6);
+  border: 1px solid rgba(0,0,0,0.05);
+  border-radius: 16px;
+  backdrop-filter: blur(6px);
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(12, 1fr);
+}
+.field { display: flex; flex-direction: column; gap: 0.35rem; min-height: 74px; }
+.field label { font-weight: 600; font-size: 0.95rem; }
+.field .hint { color: var(--muted); font-size: 0.8rem; }
+.search-advanced .field { grid-column: span 12; }
+.field-wide { grid-column: span 12; }
+.inline { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.5rem; align-items: center; }
+.inline .sep { color: var(--muted); }
+.search-advanced input[type="text"],
+.search-advanced input[type="search"],
+.search-advanced input[type="number"],
+.search-advanced select {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 12px;
+  background: #fff;
+  outline: none;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.search-advanced input:focus,
+.search-advanced select:focus {
+  border-color: rgba(14,165,233,0.5);
+  box-shadow: 0 0 0 6px rgba(14,165,233,0.12);
+}
+.actions-row { grid-column: span 12; display:flex; gap:.75rem; justify-content:center; }
+button.ghost { background:transparent; color:var(--text-color); border:1px solid rgba(0,0,0,.12); }
+
+/* ====== RANGE (päivän scoped-versio) ====== */
+.search-advanced .range-wrap{
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.search-advanced input.range{
+  width: 100%;
+  -webkit-appearance: none; appearance: none;
+  height: 6px; border-radius: 999px;
+  background: #e5e7eb;          /* vaalea raita */
+  outline: none;
+}
+/* Safari/Chrome/Edge – rata + nuppi */
+.search-advanced input.range::-webkit-slider-runnable-track{
+  height: 6px; border-radius: 999px; background: #e5e7eb;
+}
+.search-advanced input.range::-webkit-slider-thumb{
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent-color);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgba(14,165,233,.25);
+  margin-top: -5px;              /* keskittää 16px nupin 6px radalle */
+  cursor: pointer;
+}
+/* Firefox – rata + nuppi */
+.search-advanced input.range::-moz-range-track{
+  height: 6px; border-radius: 999px; background: #e5e7eb;
+}
+.search-advanced input.range::-moz-range-thumb{
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent-color);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgba(14,165,233,.25);
+  cursor: pointer;
+}
+/* Arvokupla nupin ylle (päivän malli) */
+.search-advanced .range-wrap output{
+  position: absolute; top: -28px; transform: translateX(-50%);
+  padding: 2px 6px; border-radius: 6px; background: #fff;
+  border: 1px solid rgba(0,0,0,.12); box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+
+/* Desktop-sijoittelu – kuten aiemmin tänään */
+@media (min-width: 768px) {
+  .search-advanced .field:nth-of-type(1) { grid-column: span 3; }  /* Postinumero */
+  .search-advanced .field:nth-of-type(2) { grid-column: span 3; }  /* Etäisyys */
+  .search-advanced .field:nth-of-type(3) { grid-column: span 3; }  /* Merkki */
+  .search-advanced .field:nth-of-type(4) { grid-column: span 3; }  /* Malli */
+  .search-advanced .field:nth-of-type(5) { grid-column: span 6; }  /* Km */
+  .search-advanced .field:nth-of-type(6) { grid-column: span 6; }  /* Vuosi */
+  .search-advanced .field-wide { grid-column: span 12; }
+}
+
+
+/* Ghost-nappi yhdenmukaiseksi */
+button.ghost {
+  background: transparent;
+  color: var(--text-color);
+  border: 1px solid rgba(0,0,0,0.12);
+}
+
+/* Pieni siistiminen selecteille (rulla) – natiivina selkeä */
+select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, rgba(0,0,0,0.35) 50%),
+                    linear-gradient(135deg, rgba(0,0,0,0.35) 50%, transparent 50%),
+                    linear-gradient(to right, transparent, transparent);
+  background-position: calc(100% - 18px) calc(50% - 5px),
+                       calc(100% - 13px) calc(50% - 5px),
+                       calc(100% - 2.5rem) 0.5rem;
+  background-size: 6px 6px, 6px 6px, 1px 1.8rem;
+  background-repeat: no-repeat;
+  padding-right: 2.5rem;
+}
+
+/* Keskitetty, moderni modal */
+.login-dialog {
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  width: 92vw;
+  max-width: 420px;
+  margin: 0;                 /* poista oletusmarginaali */
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  animation: pop .18s ease;
+}
+.login-dialog::backdrop {
+  background: rgba(0,0,0,.38);
+}
+
+@keyframes pop { from { transform: scale(.96); opacity: .6; } to { transform: scale(1); opacity: 1; } }
+
+/* Dialogin sisältö */
+#loginForm { padding: 20px; display: grid; gap: 12px; }
+#loginForm h2 { margin: 0 0 6px; }
+#loginForm input[type="email"] {
+  width: 100%; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 10px;
+}
+#loginForm .actions { display: flex; gap: 10px; justify-content: flex-end; }
+.btn-primary { background: #0b4a87; color: #fff; border: 0; padding: 10px 14px; border-radius: 999px; }
+.btn-secondary { background: #eef2f7; border: 0; padding: 10px 14px; border-radius: 999px; }
+
+/* Varmista keskitys kaikissa selaimissa */
+.login-dialog[open] { inset: 50% auto auto 50%; transform: translate(-50%, -50%); }
+
+.brand-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.brand-link:hover strong {
+  text-decoration: underline; /* tai jätä pois jos et halua */
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.brand-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.brand-link strong {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.brand-link:hover strong {
+  text-decoration: underline;
+}

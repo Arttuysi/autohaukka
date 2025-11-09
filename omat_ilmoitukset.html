@@ -1,0 +1,70 @@
+
+<!doctype html><html lang="fi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Omat ilmoitukset – Autohaukka</title>
+<link rel="stylesheet" href="styles.css">
+</head><body>
+    
+<header class="topbar">
+  <div class="brand">
+    <a href="index.html" class="brand-link">
+      <span class="logo-dot" aria-hidden="true"></span>
+      <strong>Autohaukka</strong>
+    </a>
+  </div>
+  <nav class="actions">
+    <a href="uusi_ilmoitus.html" class="link" data-auth-only hidden>Tee ilmoitus</a>
+    <a href="omat_ilmoitukset.html" class="link" data-auth-only hidden>Omat ilmoitukset</a>
+    <button id="authBtn" type="button" class="ghost">Kirjaudu</button>
+  </nav>
+</header>
+
+
+<main class="container">
+  <h1>Omat ilmoitukset</h1>
+  <div id="list" class="grid"></div>
+</main>
+
+<script type="module">
+  import { auth, wireAuthUI } from './auth.js';
+  wireAuthUI();
+
+  const LS_KEY = 'autohaukka:listings';
+  const listEl = document.getElementById('list');
+
+  if (!auth.isAuthed) {
+    alert('Kirjaudu sisään nähdäksesi omat ilmoitukset.');
+  } else {
+    const all = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+    const mine = all.filter(x => x.owner === auth.email);
+
+    if (mine.length === 0) {
+      listEl.innerHTML = '<p class="muted">Ei vielä ilmoituksia.</p>';
+    } else {
+      listEl.innerHTML = mine.map(x => `
+        <article class="card listing">
+          <div class="content">
+            <h2>${x.title}</h2>
+            <p class="muted">${x.brand} ${x.model} • ${x.year} • ${x.km.toLocaleString('fi-FI')} km</p>
+            <div class="signals">
+              <span class="badge neutral">${x.price.toLocaleString('fi-FI')} €</span>
+            </div>
+            <div class="cta">
+              <button type="button" data-id="${x.id}" class="ghost del">Poista</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      // demo-poisto
+      listEl.querySelectorAll('.del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const arr = JSON.parse(localStorage.getItem(LS_KEY) || '[]').filter(i => i.id !== id);
+          localStorage.setItem(LS_KEY, JSON.stringify(arr));
+          btn.closest('.card')?.remove();
+        });
+      });
+    }
+  }
+</script>
+</body></html>

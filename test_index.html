@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Autohaukka – Testiversio</title>
+  <!-- Liitetään oma CSS -->
+  <link rel="stylesheet" href="test_style.css" />
+</head>
+<body>
+  <!-- =========================== -->
+  <!--  YLÄPALKKI / HEADER         -->
+  <!-- =========================== -->
+  <header class="topbar">
+    <!-- Logo / nimi vasemmalle  -->
+    <div class="brand">
+      <!-- Voit vaihtaa tähän svg-logon myöhemmin -->
+      <span class="logo-dot" aria-hidden="true"></span>
+      <strong>Autohaukka</strong>
+    </div>
+
+    <!-- Oikealle pieni toimintonappi esim. Kirjaudu -->
+    <nav class="actions">
+      <button type="button" class="ghost">Kirjaudu</button>
+    </nav>
+  </header>
+
+  <!-- =========================== -->
+  <!--  SANKARI / HAKU             -->
+  <!-- =========================== -->
+  <section class="hero">
+  <h1>Älykäs autohaku & hintanäkymä</h1>
+  <p class="sub">Etsi nopeasti ja vertaile hintaa – yksinkertainen ja moderni käyttöliittymä.</p>
+
+  <!-- =========================== -->
+  <!--  HAKULOMAKE (laajennettu)   -->
+  <!-- =========================== -->
+  <form class="searchbar search-advanced" action="#" onsubmit="event.preventDefault();">
+    <!-- Postinumero (FI: 5 numeroa) -->
+    <div class="field">
+      <label for="zip">Postinumero</label>
+      <input id="zip" name="zip" type="text" inputmode="numeric" pattern="\\d{5}" placeholder="00100" />
+      <small class="hint">Anna 5-numeroinen FI-postinumero</small>
+    </div>
+
+    <!-- Etäisyys liukusäätimellä 1–1000 km (voit säätää max arvoa myöhemmin) -->
+    <div class="field">
+      <label for="radius">Etäisyys (km)</label>
+      <div class="range-wrap">
+        <input id="radius" name="radius" type="range" min="0" max="1000" value="0" step="1" />
+        <output id="radiusOut">0 km</output>
+      </div>
+      <small class="hint">Hakualue postinumerosta</small>
+    </div>
+
+    <!-- Merkki -->
+    <div class="field">
+      <label for="brand">Merkki</label>
+      <select id="brand" name="brand">
+        <option>Kaikki merkit</option>
+        <option>Volvo</option>
+        <option>Toyota</option>
+         <option>Škoda</option>
+        <option>Volkswagen</option>
+        <option>BMW</option>
+        <option>Mercedes-Benz</option>
+        <option>Ford</option>
+        <option>Hyundai</option>
+        <option>Kia</option>
+        <option>Audi</option>
+        <option>Opel</option>
+        <option>Peugeot</option>
+        <option>Renault</option>
+        <option>Nissan</option>
+        <option>Mazda</option>
+        <option>Subaru</option>
+        <option>Seat</option>
+         <option>Cupra</option>
+        <option>Honda</option>
+        <option>Lexus</option>
+        <option>Tesla</option>
+        <option>Citroën</option>
+        <option>Dacia</option>
+        <option>Fiat</option>
+        <option>Alfa Romeo</option>
+        <option>Jeep</option>
+        <option>Land Rover</option>
+        <option>Jaguar</option>
+        <option>Mini</option>
+        <option>Porsche</option>
+        <option>Mitsubishi</option>
+        <option>Suzuki</option>
+    </select>
+
+    </div>
+
+    <!-- Malli (päivittyy merkin mukaan) -->
+    <div class="field">
+      <label for="model">Malli</label>
+      <select id="model" name="model" disabled>
+        <option value="">Valitse ensin merkki</option>
+      </select>
+    </div>
+
+    <!-- Kilometrit (min–max) -->
+    <div class="field">
+      <label for="kmMin">Kilometrit</label>
+      <div class="inline">
+        <input id="kmMin" name="kmMin" type="number" min="0" step="1000" placeholder="min" />
+        <span class="sep">–</span>
+        <input id="kmMax" name="kmMax" type="number" min="0" step="1000" placeholder="max" />
+      </div>
+      <small class="hint">Esim. 0 – 150000</small>
+    </div>
+
+    <!-- Vuosimalli (min–max) -->
+    <div class="field">
+      <label for="yearMin">Vuosimalli</label>
+      <div class="inline">
+        <input id="yearMin" name="yearMin" type="number" min="1980" max="2025" step="1" placeholder="min" />
+        <span class="sep">–</span>
+        <input id="yearMax" name="yearMax" type="number" min="1980" max="2025" step="1" placeholder="max" />
+      </div>
+      <small class="hint">Esim. 2015 – 2022</small>
+    </div>
+
+    <!-- Vapaa tekstihaku säilyy (merkki/malli/vuosi tms.) -->
+    <div class="field field-wide">
+      <label for="q" class="sr-only">Vapaa haku</label>
+      <input id="q" name="q" type="search" placeholder="Esim. ”neliveto”, ”nahkapenkit”, ”HUD”…" />
+    </div>
+
+    <!-- Haku-nappi -->
+    <div class="actions-row">
+      <button type="submit">Hae</button>
+      <button type="reset" class="ghost" id="resetBtn">Tyhjennä</button>
+    </div>
+  </form>
+
+  <!-- Suodatusnapit (placeholderit) -->
+  <div class="filters">
+    <button type="button" class="chip is-active">Kaikki</button>
+    <button type="button" class="chip">Alle 100 tkm</button>
+    <button type="button" class="chip">Vuosimalli ≥ 2018</button>
+    <button type="button" class="chip">Automaatti</button>
+    <button type="button" class="chip">Bensa</button>
+  </div>
+</section>
+
+<!-- … (muut osat kuten tulosgrid ja footer pysyvät samoina) … -->
+
+<!-- Kevyt skripti: liu’un näyttö + malli-listan päivitys -->
+<script>
+  // =========================
+  //  Etäisyyden näkyvä arvo
+  // =========================
+  const radius = document.getElementById('radius');
+  const radiusOut = document.getElementById('radiusOut');
+  const resetBtn = document.getElementById('resetBtn');
+
+  function updateRadiusOut() {
+    radiusOut.textContent = radius.value + ' km';
+  }
+  radius.addEventListener('input', updateRadiusOut);
+  updateRadiusOut();
+  resetBtn?.addEventListener('click', () => {
+    setTimeout(updateRadiusOut, 0); // päivitys resetin jälkeen
+  });
+
+  // =========================
+  //  Merkki → Malli -ketjutus
+  // =========================
+  const brand = document.getElementById('brand');
+  const model = document.getElementById('model');
+
+  // Esimerkkidata (voit laajentaa myöhemmin)
+  const MODELS = {
+    "Volvo": ["XC40","XC60","V60","V90","S60","S90"],
+    "Toyota": ["Yaris","Corolla","RAV4","C-HR","Auris","Avensis"],
+    "Skoda": ["Octavia","Superb","Fabia","Kodiaq","Kamiq","Scala"],
+    "Volkswagen": ["Golf","Passat","Tiguan","Polo","Arteon","ID.3"],
+    "BMW": ["1-sarja","3-sarja","5-sarja","X1","X3","X5"],
+    "Mercedes-Benz": ["A-sarja","C-sarja","E-sarja","GLA","GLC","GLE"],
+    "Ford": ["Fiesta","Focus","Mondeo","Kuga","Puma","S-MAX"],
+    "Hyundai": ["i20","i30","Tucson","Kona","Santa Fe","Ioniq"],
+    "Kia": ["Rio","Ceed","Sportage","Niro","Stonic","Sorento"]
+  };
+
+  function populateModels(brandName) {
+    model.innerHTML = "";
+    if (!brandName || !MODELS[brandName]) {
+      model.disabled = true;
+      model.innerHTML = '<option value="">Valitse ensin merkki</option>';
+      return;
+    }
+    const opts = MODELS[brandName];
+    model.disabled = false;
+    model.appendChild(new Option("Kaikki mallit", ""));
+    opts.forEach(m => model.appendChild(new Option(m, m)));
+  }
+
+  brand.addEventListener('change', () => populateModels(brand.value));
+</script>
+
+    </div>
+  </section>
+
+  <!-- =========================== -->
+  <!--  TULOKSET / KORTIT          -->
+  <!-- =========================== -->
+  <main class="container">
+    <!-- Selite rivi: tulosten määrä ja lajittelu -->
+    <div class="results-meta">
+      <span><strong>126</strong> osumaa</span>
+      <div class="sort">
+        <label for="sort" class="sr-only">Järjestä</label>
+        <select id="sort">
+          <option value="relevant">Osuvuus</option>
+          <option value="price_asc">Hinta: halvin ensin</option>
+          <option value="price_desc">Hinta: kallein ensin</option>
+          <option value="km_asc">Km: vähiten ensin</option>
+          <option value="year_desc">Uusin ensin</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Korttilista / grid -->
+    <div class="grid">
+      <!-- KORTTI 1 -->
+      <article class="card listing">
+        <!-- Kuva-alue: laitetaan placeholdereita nyt -->
+        <div class="thumb">
+          <!-- Voit korvata tämän oikealla kuvalla -->
+          <div class="ph-img"></div>
+          <span class="price-badge">22 900 €</span>
+        </div>
+
+        <div class="content">
+          <h2>Volvo XC40 T4 R-Design 2021</h2>
+          <p class="muted">79 000 km • Automaatti • Bensiini • Helsinki</p>
+
+          <!-- Hintasignaali: näyttää modernilta ja selkeältä -->
+          <div class="signals">
+            <span class="badge good">–7% markkinamediaanin alla</span>
+            <span class="badge neutral">Markkinan n=126</span>
+          </div>
+
+          <div class="cta">
+            <a class="link" href="#">Avaa ilmoitus</a>
+            <button type="button">Varaa katselu</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- KORTTI 2 -->
+      <article class="card listing">
+        <div class="thumb">
+          <div class="ph-img"></div>
+          <span class="price-badge">18 490 €</span>
+        </div>
+        <div class="content">
+          <h2>Škoda Octavia 1.5 TSI 2019</h2>
+          <p class="muted">102 000 km • Manuaali • Bensiini • Tampere</p>
+          <div class="signals">
+            <span class="badge warn">+3% markkinamediaanin yläpuolella</span>
+            <span class="badge neutral">Markkinan n=89</span>
+          </div>
+          <div class="cta">
+            <a class="link" href="#">Avaa ilmoitus</a>
+            <button type="button">Varaa katselu</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- KORTTI 3 -->
+      <article class="card listing">
+        <div class="thumb">
+          <div class="ph-img"></div>
+          <span class="price-badge">12 990 €</span>
+        </div>
+        <div class="content">
+          <h2>Toyota Yaris Hybrid 2017</h2>
+          <p class="muted">65 000 km • Automaatti • Hybridi • Oulu</p>
+          <div class="signals">
+            <span class="badge good">–4% markkinamediaanin alla</span>
+            <span class="badge neutral">Markkinan n=142</span>
+          </div>
+          <div class="cta">
+            <a class="link" href="#">Avaa ilmoitus</a>
+            <button type="button">Varaa katselu</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+<script>
+  // Etäisyysarvon näyttö ja kuplan sijainti
+  const r = document.getElementById('radius');
+  const out = document.getElementById('radiusOut');
+
+  function syncRangeUI(){
+    const min = +r.min, max = +r.max, val = +r.value;
+    const pct = (val - min) / (max - min);    // 0…1
+    out.style.left = (pct * 100) + '%';       // kupla nupin kohdalle
+    out.textContent = val + ' km';
+  }
+  r.addEventListener('input', syncRangeUI);
+  syncRangeUI();
+  resetBtn?.addEventListener('click', () => setTimeout(syncRangeUI, 0));
+
+document.addEventListener('DOMContentLoaded', () => {
+  const brand = document.getElementById('brand');
+  const model = document.getElementById('model');
+  if (!brand || !model) return; // varmistus
+
+  // Avaimet täsmälleen samaan muotoon kuin <option>-TEKSTI
+  const MODELS = {
+    "Volvo": ["XC40","XC60","XC90","V60","V90","S60","S90"],
+    "Toyota": ["Yaris","Corolla","Camry","RAV4","C-HR","Auris","Avensis","Yaris Cross"],
+    "Škoda": ["Fabia","Scala","Octavia","Superb","Kamiq","Karoq","Kodiaq"],
+    "Volkswagen": ["Polo","Golf","Passat","Tiguan","T-Roc","ID.3","ID.4"],
+    "BMW": ["1-sarja","2-sarja","3-sarja","5-sarja","X1","X3","X5"],
+    "Mercedes-Benz": ["A-sarja","B-sarja","C-sarja","E-sarja","GLA","GLC","GLE"],
+    "Ford": ["Fiesta","Focus","Mondeo","Kuga","Puma","S-MAX"],
+    "Hyundai": ["i20","i30","Elantra","Tucson","Kona","Santa Fe","Ioniq 5"],
+    "Kia": ["Rio","Ceed","Proceed","XCeed","Sportage","Niro","Sorento"],
+    "Audi": ["A1","A3","A4","A6","Q2","Q3","Q5"],
+    "Opel": ["Corsa","Astra","Insignia","Mokka","Crossland","Grandland"],
+    "Peugeot": ["208","308","508","2008","3008","5008"],
+    "Renault": ["Clio","Megane","Talisman","Captur","Kadjar","Austral"],
+    "Nissan": ["Micra","Leaf","Qashqai","Juke","X-Trail","Ariya"],
+    "Mazda": ["2","3","6","CX-3","CX-30","CX-5"],
+    "Subaru": ["Impreza","Levorg","Forester","Outback","XV"],
+    "Seat": ["Ibiza","Leon","Ateca","Arona","Tarraco"],
+    "Cupra": ["Born","Leon","Formentor","Ateca"],
+    "Honda": ["Jazz","Civic","Accord","HR-V","CR-V","e:NY1"],
+    "Lexus": ["CT","IS","ES","UX","NX","RX"],
+    "Tesla": ["Model 3","Model Y","Model S","Model X"],
+    "Citroën": ["C3","C4","C5 X","C3 Aircross","C5 Aircross","Berlingo"],
+    "Dacia": ["Sandero","Logan","Jogger","Duster","Spring"],
+    "Fiat": ["500","500X","Tipo","Panda","Punto"],
+    "Alfa Romeo": ["Giulia","Giulietta","Stelvio","Tonale"],
+    "Jeep": ["Renegade","Compass","Cherokee","Grand Cherokee","Avenger"],
+    "Land Rover": ["Defender","Discovery Sport","Discovery","Range Rover Evoque","Range Rover Sport","Range Rover"],
+    "Jaguar": ["XE","XF","F-PACE","E-PACE","I-PACE","F-TYPE"],
+    "Mini": ["3-door","5-door","Clubman","Countryman","Electric"],
+    "Porsche": ["911","718 Cayman","718 Boxster","Panamera","Macan","Cayenne","Taycan"],
+    "Mitsubishi": ["Space Star","ASX","Eclipse Cross","Outlander","L200"],
+    "Suzuki": ["Swift","Baleno","Vitara","S-Cross","Ignis"]
+  };
+
+  function selectedBrandName() {
+    const opt = brand.options[brand.selectedIndex];
+    return opt ? opt.text.trim() : ""; // käytetään optionin TEKSTIÄ
+  }
+
+  function populateModels() {
+    const name = selectedBrandName();
+    model.innerHTML = "";
+    const list = MODELS[name];
+    if (!list) {
+      model.disabled = true;
+      model.innerHTML = '<option value="">Valitse ensin merkki</option>';
+      return;
+    }
+    model.disabled = false;
+    model.appendChild(new Option("Kaikki mallit", ""));
+    list.forEach(m => model.appendChild(new Option(m, m)));
+  }
+
+  brand.addEventListener('change', populateModels);
+
+  // Alusta sivun latauksessa (jos “Kaikki merkit”, malli lukitaan)
+  populateModels();
+document.addEventListener('DOMContentLoaded', () => {
+  const r = document.getElementById('radius');
+  const out = document.getElementById('radiusOut');
+  const brand = document.getElementById('brand');
+  const model = document.getElementById('model');
+ const resetBtn = document.getElementById('resetBtn');
+resetBtn.addEventListener('click', () => setTimeout(syncRangeUI, 0));
+
+
+
+  if (!r || !out || !brand || !model) return;
+
+  function syncRangeUI() {
+    const min = +r.min, max = +r.max, val = +r.value;
+    const pct = (val - min) / (max - min);
+    out.style.left = (pct * 100) + '%';
+    out.textContent = val + ' km';
+  }
+
+  r.addEventListener('input', syncRangeUI);
+  syncRangeUI();
+
+  // Päivitä kupla myös resetoitaessa (vain jos nappi on olemassa)
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      // odota että selaimen reset palauttaa kentät, sitten päivitä kupla
+      setTimeout(syncRangeUI, 0);
+    });
+  }
+
+  // ... (MODELS + populateModels kuten sinulla nyt on) ...
+});
+
+</script>
+
+  <!-- =========================== -->
+  <!--  FOOTER                     -->
+  <!-- =========================== -->
+  <footer class="site-footer">
+    <p>© Autohaukka (demo). Hintavertailu on tilastollinen arvio.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,370 @@
+
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Autohaukka – Uusi myynti-ilmoitus (demo)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Kevyt perus-tyyli, toimii vaikka styles.css puuttuisi */
+    :root { --gap: 12px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; line-height: 1.45; }
+    .container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    h1 { font-size: 1.6rem; margin: 0 0 8px; }
+    .muted { color: #555; margin-bottom: 16px; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: start; }
+    form .full { grid-column: 1/-1; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="number"], input[type="email"], textarea, select {
+      width: 100%; padding: 10px; border: 1px solid #d0d5dd; border-radius: 10px; background: #fff;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+    .actions { display: flex; gap: 10px; }
+    button { border: 0; padding: 10px 14px; border-radius: 999px; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: #0b4a87; color: #fff; }
+    .btn-secondary { background: #eef2f7; }
+    .error { color: #b42318; font-size: .9rem; }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .thumb { position: relative; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; background: #fafafa; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb .rm { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.6); color:#fff; border:0; border-radius: 8px; padding: 4px 6px; cursor: pointer; font-size: 12px; }
+    .notice { margin: 10px 0; padding: 10px 12px; border-radius: 10px; }
+    .notice-info { background: #eef6ff; color: #0b4a87; }
+    .card { margin-top: 24px; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; }
+    .card .media { width: 100%; height: 260px; background: #f3f4f6; display: grid; place-items:center; }
+    .card .media img { width: 100%; height: 100%; object-fit: cover; }
+    .card .content { padding: 14px; display: grid; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .field-help { font-size: .86rem; color: #666; }
+    @media (max-width: 720px){ form{ grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a href="index.html" class="brand-link">
+      <span class="logo-dot" aria-hidden="true"></span>
+      <strong>Autohaukka</strong>
+    </a>
+  </div>
+  <nav class="actions">
+    <a href="uusi_ilmoitus.html" class="link" data-auth-only hidden>Tee ilmoitus</a>
+    <a href="omat_ilmoitukset.html" class="link" data-auth-only hidden>Omat ilmoitukset</a>
+    <button id="authBtn" type="button" class="ghost">Kirjaudu</button>
+  </nav>
+</header>
+
+
+  <div class="container">
+    <h1>Uusi myynti‑ilmoitus</h1>
+    <p class="muted">Täytä kentät ja esikatselu päivittyy automaattisesti. Demo tallentaa ilmoituksen selaimen localStorageen.</p>
+
+    <div id="msg" class="notice notice-info" role="status" aria-live="polite">
+      Vinkki: kuvien esikatselussa hyväksytään enintään 6 kuvaa, max ~300 kB/kuva demo‑tallennusta varten.
+    </div>
+
+    <form id="listingForm" novalidate>
+      <div class="full">
+        <label for="title">Otsikko</label>
+        <input id="title" name="title" type="text" placeholder="Esim. Toyota Corolla 1.8 Hybrid Active" required />
+        <div class="error" data-err="title"></div>
+      </div>
+
+      <div>
+        <label for="brand">Merkki</label>
+        <select id="brand" name="brand" required>
+          <option value="">Valitse merkki</option>
+        </select>
+        <div class="error" data-err="brand"></div>
+      </div>
+
+      <div>
+        <label for="model">Malli</label>
+        <select id="model" name="model" required disabled>
+          <option value="">Valitse malli</option>
+        </select>
+        <div class="error" data-err="model"></div>
+      </div>
+
+      <div>
+        <label for="year">Vuosimalli</label>
+        <input id="year" name="year" type="number" min="1980" max="2099" placeholder="2018" required />
+        <div class="error" data-err="year"></div>
+      </div>
+
+      <div>
+        <label for="price">Hinta (€)</label>
+        <input id="price" name="price" type="number" min="0" step="500" placeholder="14500" required />
+        <div class="error" data-err="price"></div>
+      </div>
+
+      <div>
+        <label for="km">Ajomäärä (km)</label>
+        <input id="km" name="km" type="number" min="0" step="5000" placeholder="95000" required />
+        <div class="error" data-err="km"></div>
+      </div>
+
+      <div>
+        <label for="condition">Kunto</label>
+        <select id="condition" name="condition" required>
+          <option value="">Valitse</option>
+          <option>Uudenveroinen</option>
+          <option>Hyvä</option>
+          <option>Tyydyttävä</option>
+          <option>Käytön jälkiä</option>
+        </select>
+        <div class="error" data-err="condition"></div>
+      </div>
+
+      <div>
+        <label for="zip">Sijainti (postinumero)</label>
+        <input id="zip" name="zip" type="text" inputmode="numeric" pattern="\\d{5}" placeholder="00100" required />
+        <div class="error" data-err="zip"></div>
+      </div>
+
+      <div class="full">
+        <label for="desc">Kuvaus</label>
+        <textarea id="desc" name="desc" placeholder="Kerro auton varusteista, huolloista ja kunnosta."></textarea>
+      </div>
+
+      <div class="full">
+        <label for="contact">Yhteystieto (sähköposti tai puhelin)</label>
+        <input id="contact" name="contact" type="text" placeholder="noora@example.com / 040 123 4567" required />
+        <div class="field-help">Tieto näkyy ostajalle ilmoituksen yhteydessä.</div>
+        <div class="error" data-err="contact"></div>
+      </div>
+
+      <div class="full">
+        <label for="images">Kuvat (max 6)</label>
+        <input id="images" name="images" type="file" accept="image/*" multiple />
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+
+      <div class="full actions">
+        <button type="submit" class="btn-primary">Luo ilmoitus</button>
+        <button type="button" id="resetBtn" class="btn-secondary">Tyhjennä lomake</button>
+      </div>
+    </form>
+
+    <section id="preview" class="card" hidden>
+      <div class="media" id="previewMedia">Ei kuvaa</div>
+      <div class="content">
+        <h2 id="pvTitle">–</h2>
+        <div class="grid-3">
+          <div><strong>Hinta:</strong> <span id="pvPrice">–</span></div>
+          <div><strong>Vuosimalli:</strong> <span id="pvYear">–</span></div>
+          <div><strong>Ajomäärä:</strong> <span id="pvKm">–</span></div>
+        </div>
+        <div><strong>Merkki/Malli:</strong> <span id="pvMake">–</span></div>
+        <div><strong>Kunto:</strong> <span id="pvCond">–</span></div>
+        <div><strong>Sijainti:</strong> <span id="pvZip">–</span></div>
+        <p id="pvDesc" class="muted">–</p>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    // --- Demo data: merkit ja mallit
+    const MODELS = {
+      "Toyota": ["Yaris","Corolla","Auris","C-HR","RAV4","Avensis"],
+      "Volkswagen": ["Polo","Golf","Passat","Tiguan","T-Roc"],
+      "Volvo": ["V40","V60","V90","S60","XC40","XC60","XC90"],
+      "BMW": ["1-sarja","3-sarja","5-sarja","X1","X3","X5"],
+      "Mercedes-Benz": ["A-sarja","C-sarja","E-sarja","GLA","GLC"],
+      "Skoda": ["Fabia","Scala","Octavia","Superb","Karoq","Kodiaq"],
+      "Audi": ["A1","A3","A4","A6","Q2","Q3","Q5"],
+      "Ford": ["Fiesta","Focus","Mondeo","Kuga","Puma"],
+      "Nissan": ["Micra","Note","Juke","Qashqai","X-Trail"],
+    };
+
+    // --- Elements
+    const form = document.getElementById('listingForm');
+    const brand = document.getElementById('brand');
+    const model = document.getElementById('model');
+    const year = document.getElementById('year');
+    const price = document.getElementById('price');
+    const km = document.getElementById('km');
+    const condition = document.getElementById('condition');
+    const zip = document.getElementById('zip');
+    const title = document.getElementById('title');
+    const desc = document.getElementById('desc');
+    const contact = document.getElementById('contact');
+    const images = document.getElementById('images');
+    const thumbs = document.getElementById('thumbs');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Preview fields
+    const pv = {
+      root: document.getElementById('preview'),
+      media: document.getElementById('previewMedia'),
+      title: document.getElementById('pvTitle'),
+      price: document.getElementById('pvPrice'),
+      year: document.getElementById('pvYear'),
+      km: document.getElementById('pvKm'),
+      make: document.getElementById('pvMake'),
+      cond: document.getElementById('pvCond'),
+      zip: document.getElementById('pvZip'),
+      desc: document.getElementById('pvDesc'),
+    };
+
+    // --- Init brand/models
+    function fillBrands(){
+      for (const b of Object.keys(MODELS)){
+        const opt = document.createElement('option');
+        opt.value = b; opt.textContent = b; brand.appendChild(opt);
+      }
+    }
+    fillBrands();
+
+    brand.addEventListener('change', () => {
+      const list = MODELS[brand.value] || [];
+      model.innerHTML = '<option value="">Valitse malli</option>';
+      list.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; model.appendChild(o); });
+      model.disabled = list.length === 0;
+      updatePreview();
+    renderAuthUI();
+    });
+    model.addEventListener('change', updatePreview);
+
+    // --- Image previews (max 6, ~300kB/kuva demo tallennukseen)
+    let imageDataURLs = [];
+    images.addEventListener('change', async () => {
+      thumbs.innerHTML = '';
+      imageDataURLs = [];
+      const files = Array.from(images.files || []).slice(0,6);
+      for (const f of files){
+        const url = await readFileAsDataURL(f);
+        // Huom: localStorage-rajoitusten takia rajoitetaan esimerkissämme ~300kB
+        const approxSize = Math.round((url.length * 3)/4/1024); // kB
+        if (approxSize <= 300) imageDataURLs.push(url);
+        const wrapper = document.createElement('div');
+        wrapper.className = 'thumb';
+        const img = document.createElement('img');
+        img.src = url; wrapper.appendChild(img);
+        const rm = document.createElement('button');
+        rm.className = 'rm'; rm.type = 'button'; rm.textContent = 'Poista';
+        rm.onclick = () => { wrapper.remove(); imageDataURLs = imageDataURLs.filter(u=>u!==url); updatePreviewMedia(); };
+        wrapper.appendChild(rm);
+        thumbs.appendChild(wrapper);
+      }
+      updatePreviewMedia();
+    });
+
+    function readFileAsDataURL(file){
+      return new Promise((res, rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+    }
+
+    // --- Preview updates
+    [title, year, price, km, condition, zip, desc].forEach(el => el.addEventListener('input', updatePreview));
+
+    function updatePreview(){
+      pv.root.hidden = false;
+      pv.title.textContent = title.value || '—';
+      pv.price.textContent = price.value ? Intl.NumberFormat('fi-FI').format(Number(price.value)) + ' €' : '—';
+      pv.year.textContent = year.value || '—';
+      pv.km.textContent = km.value ? Intl.NumberFormat('fi-FI').format(Number(km.value)) + ' km' : '—';
+      pv.make.textContent = brand.value && model.value ? `${brand.value} ${model.value}` : '—';
+      pv.cond.textContent = condition.value || '—';
+      pv.zip.textContent = zip.value || '—';
+      pv.desc.textContent = desc.value || '—';
+      updatePreviewMedia();
+    }
+
+    function updatePreviewMedia(){
+      if (imageDataURLs.length){
+        pv.media.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = imageDataURLs[0];
+        pv.media.appendChild(img);
+      } else {
+        pv.media.textContent = 'Ei kuvaa';
+      }
+    }
+
+    // --- Validation helpers
+    function setErr(name, msg){
+      const el = document.querySelector(`[data-err="${name}"]`);
+      if (el) el.textContent = msg || '';
+    }
+
+    function validate(){
+      let ok = true;
+      setErr('title'); setErr('brand'); setErr('model'); setErr('year'); setErr('price'); setErr('km'); setErr('condition'); setErr('zip'); setErr('contact');
+      if (!title.value.trim()){ setErr('title','Pakollinen kenttä'); ok=false; }
+      if (!brand.value){ setErr('brand','Valitse merkki'); ok=false; }
+      if (!model.value){ setErr('model','Valitse malli'); ok=false; }
+      const y = Number(year.value);
+      const thisYear = new Date().getFullYear();
+      if (!y || y<1980 || y>thisYear+1){ setErr('year',`Anna vuosimalli 1980–${thisYear+1}`); ok=false; }
+      const p = Number(price.value); if (!p || p<0){ setErr('price','Anna hinta'); ok=false; }
+      const k = Number(km.value); if (!k || k<0){ setErr('km','Anna ajomäärä'); ok=false; }
+      if (!condition.value){ setErr('condition','Valitse kunto'); ok=false; }
+      if (!/^\d{5}$/.test(zip.value)){ setErr('zip','Anna 5-numeroa'); ok=false; }
+      if (!contact.value.trim()){ setErr('contact','Pakollinen'); ok=false; }
+      return ok;
+    }
+
+    // --- Local storage demo
+    const LS_KEY = 'autohaukka:listings';
+
+    function saveListing(data){
+      const arr = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+      arr.push(data);
+      localStorage.setItem(LS_KEY, JSON.stringify(arr));
+    }
+
+    function genId(){ return 'L' + Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-4); }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validate()) { window.scrollTo({top:0, behavior:'smooth'}); return; }
+
+      const data = {
+        id: genId(),
+        createdAt: new Date().toISOString(),
+        title: title.value.trim(),
+        brand: brand.value, model: model.value,
+        year: Number(year.value), price: Number(price.value), km: Number(km.value),
+        condition: condition.value, zip: zip.value.trim(),
+        desc: desc.value.trim(),
+        contact: contact.value.trim(),
+        images: imageDataURLs, // huom. rajattu demo-kokoihin
+      };
+
+      // Tallenna demona localStorageen
+      saveListing(data);
+
+      // Esimerkkipostitus backendille (mock)
+      // await sendToServer(data)
+
+      alert('Ilmoitus luotu! (demo tallennettu selaimeen)');
+      form.reset();
+      imageDataURLs = []; thumbs.innerHTML='';
+      model.disabled = true; model.innerHTML = '<option value="">Valitse malli</option>';
+      updatePreview();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      setErr('title'); setErr('brand'); setErr('model'); setErr('year'); setErr('price'); setErr('km'); setErr('condition'); setErr('zip'); setErr('contact');
+      imageDataURLs = []; thumbs.innerHTML='';
+      model.disabled = true; model.innerHTML = '<option value="">Valitse malli</option>';
+      updatePreview();
+    });
+
+    // Mock API
+    async function sendToServer(payload){
+      // korvaa omalla fetch-osoitteella myöhemmin
+      console.log('POST /api/listings', payload);
+      await new Promise(r=>setTimeout(r,300));
+      return { ok: true };
+    }
+
+    // Ensimmäinen esikatselu tyhjillä arvoilla
+    updatePreview();
+  </script>
+</body>
+</html>
